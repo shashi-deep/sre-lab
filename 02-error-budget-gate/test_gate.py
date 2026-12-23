@@ -49,6 +49,12 @@ def test_fixes_ship_during_a_freeze_even_without_metrics(kind):
     assert decide(data, POLICY, kind, NOW + timedelta(hours=5)).action == "ship"
 
 
+def test_fixes_are_not_slowed_down_when_little_budget_is_left():
+    data = slo_data(NOW, {9: 0.017})
+    assert decide(data, POLICY, "feature", NOW).action == "slow"
+    assert decide(data, POLICY, "rollback", NOW).action == "ship"
+
+
 @pytest.mark.parametrize("shift", [timedelta(minutes=31), timedelta(hours=-2)])
 def test_old_or_future_data_fails_closed(shift):
     decision = decide(slo_data(NOW), POLICY, "feature", NOW + shift)
@@ -112,8 +118,9 @@ def tamper(log, edit):
         lambda lines: lines[1:],
         lambda lines: [lines[1], lines[0], lines[2]],
         lambda lines: [*lines, "not json"],
+        lambda lines: [*lines, "123"],
     ],
-    ids=["edited", "middle removed", "start removed", "reordered", "garbage"],
+    ids=["edited", "middle removed", "start removed", "reordered", "not JSON", "not an entry"],
 )
 def test_a_changed_log_is_noticed_and_stops_deploys(log, edit):
     for _ in range(3):
@@ -134,6 +141,12 @@ def test_a_cut_off_log_needs_the_saved_head(log):
     assert "cut off" in log.problem(head)
 
 
+def test_an_empty_saved_head_is_not_taken_as_no_head(log):
+    """A deploy script with an unset variable passes an empty string."""
+    run(log)
+    assert log.problem("") is not None
+
+
 def test_command_line_exit_codes(tmp_path, capsys):
     now = datetime.now(UTC)
     data = tmp_path / "slo.json"
@@ -145,5 +158,9 @@ def test_command_line_exit_codes(tmp_path, capsys):
     people = ["--by", "dev-1", "--approved-by", "lead-2", "--reason", ASK["reason"]]
     assert main([*log, "override", "checkout", "--commit", "a1b2c3", *people]) == 0
     assert main([*log, "check", str(data), "--commit", "a1b2c3"]) == 0
+    capsys.readouterr()
     assert main([*log, "audit"]) == 0
-    assert "OK: 5 entries" in capsys.readouterr().out
+    said = capsys.readouterr().out
+    assert said.startswith("OK: 5 entries, head ")
+    assert main([*log, "audit", "--head", said.split()[-1]]) == 0
+    assert main([*log, "audit", "--head", "0" * 64]) == 1

@@ -41,7 +41,7 @@ def budget_left(days: list[dict], objective: float) -> float:
 
 
 def window(data: dict, now: datetime) -> list[dict]:
-    """The days of the SLO window. Raises if any is missing: a gap is not a good day."""
+    """The days of the SLO window. Raises if any is missing, because a gap proves nothing."""
     by_date = {day["date"]: day for day in data["days"]}
     wanted = [now.date() - timedelta(days=i) for i in range(data["window_days"])]
     missing = [str(day) for day in wanted if str(day) not in by_date]
@@ -89,7 +89,7 @@ def decide(data: dict, policy: dict, kind: str, now: datetime) -> Decision:
         return Decision("ship", f"{kind} change allowed during a freeze ({reason})")
     if reason:
         return Decision("freeze", reason)
-    if left < policy["slow_below_percent"] / 100:
+    if left < policy["slow_below_percent"] / 100 and kind not in policy["fixes"]:
         return Decision("slow", f"{left:.0%} of the budget is left: canary first, one deploy a day")
     return Decision("ship", f"{left:.0%} of the budget is left")
 
@@ -122,19 +122,21 @@ class AuditLog:
         return entry
 
     def problem(self, head: str | None = None) -> str | None:
-        """What is wrong with the log, or None. `head` is a hash you saved somewhere else."""
+        """What is wrong with the log, or None. `head` is a hash that was saved elsewhere."""
         try:
             entries = self.entries()
         except ValueError:
             return "a line is not JSON"
         previous = ""
         for number, entry in enumerate(entries, 1):
+            if not isinstance(entry, dict):
+                return f"line {number} is not a log entry"
             if entry.get("prev") != previous:
                 return f"line {number} does not follow line {number - 1}"
             if entry.get("hash") != digest(entry):
                 return f"line {number} was changed after it was written"
             previous = entry["hash"]
-        if head and head not in {entry["hash"] for entry in entries}:
+        if head is not None and head not in {entry["hash"] for entry in entries}:
             return "the saved head is not in the log, so the end was cut off or rewritten"
         return None
 
@@ -145,7 +147,7 @@ def request_override(
     if by.strip().lower() == approved_by.strip().lower():
         raise ValueError("somebody else has to approve the override")
     if len(reason.split()) < 4:
-        raise ValueError("write a real reason; it is read after the incident")
+        raise ValueError("the reason needs at least four words")
     if not 0 < hours <= policy["max_override_hours"]:
         raise ValueError(f"an override lasts at most {policy['max_override_hours']} hours")
     expires = (now + timedelta(hours=hours)).isoformat()
@@ -214,7 +216,7 @@ def main(argv: list[str] | None = None) -> int:
         sub.add_argument(name, required=True)
     sub.add_argument("--hours", type=float, default=4)
     sub = commands.add_parser("audit")
-    sub.add_argument("--head", help="a hash you saved earlier, to notice a shortened log")
+    sub.add_argument("--head", help="a hash saved earlier, to notice a shortened log")
     args = parser.parse_args(argv)
 
     policy = tomllib.loads(args.policy.read_text("utf-8"))
@@ -226,8 +228,12 @@ def main(argv: list[str] | None = None) -> int:
         return EXIT[decision.action]
     if args.command == "audit":
         problem = log.problem(args.head)
-        print(f"BROKEN: {problem}" if problem else f"OK: {len(log.entries())} entries")
-        return 1 if problem else 0
+        if problem:
+            print(f"BROKEN: {problem}")
+            return 1
+        entries = log.entries()
+        print(f"OK: {len(entries)} entries, head {entries[-1]['hash'] if entries else 'none'}")
+        return 0
     broken = log.problem()
     if broken:
         print(f"refused: the audit log cannot be trusted: {broken}", file=sys.stderr)
