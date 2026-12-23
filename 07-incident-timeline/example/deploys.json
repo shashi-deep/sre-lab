@@ -1,0 +1,30 @@
+[
+ {
+  "id": "d1",
+  "service": "search",
+  "kind": "deploy",
+  "version": "v88",
+  "at": "2026-11-03T18:44:18+02:00"
+ },
+ {
+  "id": "d2",
+  "service": "checkout",
+  "kind": "deploy",
+  "version": "v142",
+  "at": "2026-11-03T19:05:30+02:00"
+ },
+ {
+  "id": "d3",
+  "service": "emails",
+  "kind": "deploy",
+  "version": "v17",
+  "at": "2026-11-03T19:13:08+02:00"
+ },
+ {
+  "id": "d4",
+  "service": "checkout",
+  "kind": "rollback",
+  "version": "v141",
+  "at": "2026-11-03T19:27:30+02:00"
+ }
+]

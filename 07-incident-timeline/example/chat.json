@@ -1,0 +1,122 @@
+[
+ {
+  "id": "m1",
+  "at": "2026-11-03T16:49:00.636+00:00",
+  "user": "deploy-bot",
+  "text": "deploy of search v88 finished",
+  "ref": "deploy:d1"
+ },
+ {
+  "id": "m2",
+  "at": "2026-11-03T16:58:52.000+00:00",
+  "user": "ben",
+  "text": "lunch at one?"
+ },
+ {
+  "id": "m3",
+  "at": "2026-11-03T17:11:10.406+00:00",
+  "user": "deploy-bot",
+  "text": "deploy of checkout v142 finished",
+  "ref": "deploy:d2"
+ },
+ {
+  "id": "m4",
+  "at": "2026-11-03T17:16:00.000+00:00",
+  "user": "ben",
+  "text": "!incident customers cannot pay"
+ },
+ {
+  "id": "m5",
+  "at": "2026-11-03T17:16:34.000+00:00",
+  "user": "chi",
+  "text": "looking"
+ },
+ {
+  "id": "m6",
+  "at": "2026-11-03T17:17:38.000+00:00",
+  "user": "ana",
+  "text": "!note chi should have checked the payment errors first"
+ },
+ {
+  "id": "m7",
+  "at": "2026-11-03T17:17:51.324+00:00",
+  "user": "deploy-bot",
+  "text": "deploy of emails v17 finished",
+  "ref": "deploy:d3"
+ },
+ {
+  "id": "m7",
+  "at": "2026-11-03T17:17:51.324+00:00",
+  "user": "deploy-bot",
+  "text": "deploy of emails v17 finished",
+  "ref": "deploy:d3"
+ },
+ {
+  "id": "m8",
+  "at": "2026-11-03T17:19:10.263+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate firing",
+  "ref": "alert:a1:firing"
+ },
+ {
+  "id": "m9",
+  "at": "2026-11-03T17:24:09.676+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate firing",
+  "ref": "alert:a1:firing"
+ },
+ {
+  "id": "m10",
+  "at": "2026-11-03T17:29:09.648+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate firing",
+  "ref": "alert:a1:firing"
+ },
+ {
+  "id": "m11",
+  "at": "2026-11-03T17:31:12.000+00:00",
+  "user": "chi",
+  "text": "!note rolling back checkout to v141"
+ },
+ {
+  "id": "m12",
+  "at": "2026-11-03T17:32:14.406+00:00",
+  "user": "deploy-bot",
+  "text": "rollback of checkout v141 finished",
+  "ref": "deploy:d4"
+ },
+ {
+  "id": "m12",
+  "at": "2026-11-03T17:32:14.406+00:00",
+  "user": "deploy-bot",
+  "text": "rollback of checkout v141 finished",
+  "ref": "deploy:d4"
+ },
+ {
+  "id": "m13",
+  "at": "2026-11-03T17:34:10.048+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate firing",
+  "ref": "alert:a1:firing"
+ },
+ {
+  "id": "m14",
+  "at": "2026-11-03T17:35:58.341+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate cleared",
+  "ref": "alert:a1:cleared"
+ },
+ {
+  "id": "m14",
+  "at": "2026-11-03T17:35:58.341+00:00",
+  "user": "alert-bot",
+  "text": "HighErrorRate cleared",
+  "ref": "alert:a1:cleared"
+ },
+ {
+  "id": "m15",
+  "at": "2026-11-03T18:50:46.000+00:00",
+  "user": "ben",
+  "text": "!resolved fix is in v143, with a test"
+ }
+]
