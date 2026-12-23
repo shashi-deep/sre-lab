@@ -1,7 +1,7 @@
 # sre-lab
 
-Reproductions of common reliability problems: noisy alerts, unsafe deploys, retry storms, overload and
-unreliable incident records. Each project recreates one problem on a single machine, applies a fix and
+Reproductions of common reliability problems: noisy alerts, unsafe deploys, retry storms, overload,
+unreliable incident records and backups that cannot be restored. Each project recreates one problem on a single machine, applies a fix and
 measures both.
 
 | Project | Problem | Approach and result |
@@ -13,10 +13,11 @@ measures both.
 | [05 Load shedding](05-load-shedding) | An overloaded server works on requests whose callers have left | An adaptive concurrency limit with priorities. At twice its capacity the server gives about 200 useful answers a second, against none without a limit |
 | [06 Canary analysis](06-canary-analysis) | Comparing averages rejects good releases | Statistical tests for latency, tail and errors, measured on simulated releases. False alarms fall from 39% to 0.8%, but small problems need more traffic to show |
 | [07 Incident timeline](07-incident-timeline) | Clocks that disagree put events in the wrong order | Clock correction, duplicate removal and a blameless postmortem draft. The right deploy is suggested in 99% of synthetic incidents, against 43% with raw timestamps |
+| [08 Backup restore drill](08-backup-restore-drill) | A backup job reports success and the backup is useless | A drill that restores to a scratch server and checks age, readability, balance and login. Six backup jobs report success and six servers start, but only one of the backups passes |
 
 ## Run it
 
-The only requirement is [uv](https://docs.astral.sh/uv/). From this folder:
+You need [uv](https://docs.astral.sh/uv/), and for project 08 also the PostgreSQL server programs. From this folder:
 
 ```
 uv run python 04-retry-storm/demo.py     # every project has a demo.py that takes under a minute
@@ -42,7 +43,7 @@ output in the READMEs comes from Windows unless it says otherwise.
   measurement, the README of that project says so.
 - The scenarios were designed together with the fixes. The results cover these known cases and do not predict
   results on other systems.
-- Projects 03, 04 and 05 measure real time on local connections, so their numbers vary slightly between
+- Projects 03, 04, 05 and 08 measure real time on one machine, so their numbers vary slightly between
   runs.
 - The projects explain and measure techniques. Where an established tool exists, the README names it, and
   that tool is the better choice for production.
