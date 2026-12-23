@@ -1,4 +1,4 @@
-"""Synthetic releases with a known truth, to count how often a judge is wrong."""
+"""Synthetic releases with a known truth, to count a judge's false alarms and misses."""
 
 from __future__ import annotations
 

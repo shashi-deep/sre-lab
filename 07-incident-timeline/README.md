@@ -1,8 +1,9 @@
 # 07 Incident timeline
 
-After an incident, somebody merges alerts, deploys and chat into one timeline by timestamp. If the
-clocks disagree by a few minutes, the order is wrong, and so are the numbers and the suspected cause.
-This repairs the clocks and the duplicates, computes the times and writes a blameless draft.
+This merges alerts, deploys, metrics and chat from an incident into one timeline and writes a blameless
+postmortem draft. When the clocks of those systems disagree by a few minutes, a timeline sorted by timestamp has
+the wrong order, wrong response times and the wrong suspected cause. The tool estimates and corrects the clock
+errors first.
 
 ## Run it
 
@@ -16,8 +17,8 @@ cd 07-incident-timeline && uv run python timeline.py example
 
 ## Result
 
-All incidents are invented, so the truth is known. In the example, the raw records say the team
-reacted before the problem began, and point at the wrong deploy:
+All incidents are synthetic, so the truth is known. In the example, the raw records say that the team reacted
+before the problem began, and they point at the wrong deploy:
 
 ```
   time to detect: -1 min 04 s
@@ -25,7 +26,7 @@ reacted before the problem began, and point at the wrong deploy:
   truth: 2 min 40 s, checkout v142
 ```
 
-After repair, the same records give:
+After correction, the same records give:
 
 ```
 | Time to detect | 2 min 29 s | the first alert or report |
@@ -39,7 +40,7 @@ not a proof.
 - deploys: +283 s, from 4 events also seen in chat
 ```
 
-Over 300 invented incidents, with clocks wrong by up to 4 minutes (monitoring) and 6 (deploys):
+Over 300 synthetic incidents, with clocks wrong by up to 4 minutes (monitoring) and 6 (deploys):
 
 ```
                                    raw  repaired
@@ -56,26 +57,29 @@ remaining error is the 30 seconds between metric samples.
 
 ## How it works
 
-1. **Clocks.** Bots repeat alerts and deploys in chat, so those events have two timestamps. The
-   difference is the clock error plus the delivery delay. A chat copy can be late but never early, so
-   the smallest difference is the best estimate. An average would count slow messages as clock error,
-   and a test shows that. NTP prefers the sample with the least delay for the same reason.
-2. **Duplicates.** Alerts are sent again every five minutes, and exports contain messages twice.
-   Repeats become one line with a count.
-3. **Numbers.** Impact starts at the first of two bad samples in a row and ends when errors are back
-   under the limit. All three times count from the start of impact, not from the first alert.
-4. **No names.** People become "responder 1". Sentences with words such as "fault" or "should have"
-   are listed for rewording. The explanations are left for people to write.
+1. Clocks: bots repeat alerts and deploys in chat, so those events have two timestamps. The difference is the
+   clock error plus the delivery delay. A chat copy can be late but never early, so the smallest difference is
+   the best estimate. An average would count slow messages as clock error, and a test shows that. NTP prefers
+   the sample with the least delay for the same reason.
+2. Duplicates: alerts are sent again every five minutes and become one line with a count. A message that the
+   export contains twice becomes one line.
+3. Numbers: impact starts at the first of two bad samples in a row and ends when errors are back under the
+   limit. All three times count from the start of impact, not from the first alert.
+4. Names: people who wrote in the chat become "responder 1" and so on. Sentences with words such as "fault" or
+   "should have" are listed for rewording. The explanations are left for people to write.
 
 ## Limits
 
-- It needs bots that post to chat. Without a shared event, the draft says the offset is unknown.
-- With few shared events that all arrived late, the estimate is off by that delay. The worst case
-  here was 110 seconds.
+- It needs bots that post to chat. Without a shared event, the draft says that the offset is unknown.
+- With few shared events that all arrived late, the estimate is off by that delay. The worst case here was 110
+  seconds.
 - A clock error is treated as constant during the incident.
-- The deploy just before the impact is the right one in these invented incidents because I made them
-  so. In real ones it is only a place to start.
-- The list of blaming words is short and will miss things. Read the draft before sharing it.
+- Every record in the folder is assumed to belong to the incident. An alert that clears and fires again is
+  shown once, at its first time.
+- The deploy just before the impact is the right one because the synthetic incidents were built that way. In a
+  real incident it is only a place to start.
+- Someone who is mentioned but never wrote in the chat keeps their name, and the list of blaming words is short.
+  Read the draft before sharing it.
 - Do not average these times over months. [Incident Metrics in SRE](https://sre.google/resources/practices-and-processes/incident-metrics-in-sre/)
   explains why that misleads.
 

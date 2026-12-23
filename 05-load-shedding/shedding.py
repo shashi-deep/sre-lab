@@ -1,4 +1,4 @@
-"""A TCP server with fixed capacity, and three ways to decide what it accepts.
+"""A TCP server with fixed capacity, and different ways to decide what it accepts.
 
 Protocol: "<id> critical" or "<id> batch" in, "<id> ok" or "<id> shed" out.
 """
@@ -12,7 +12,7 @@ from collections.abc import Callable
 
 
 class NoLimit:
-    """Accept everything. This is what a server does if nobody thinks about it."""
+    """Accept everything, which is the default in most servers."""
 
     limit = float("inf")
 
@@ -36,7 +36,7 @@ class FixedLimit(NoLimit):
 
 
 class AdaptiveLimit(FixedLimit):
-    """Additive increase, multiplicative decrease, steered by the latency we measure.
+    """Additive increase, multiplicative decrease, steered by the measured latency.
 
     Every 100 ms: if any request took longer than the target, cut the limit by 20%. If all were
     fast and the limit was in the way, raise it by one.

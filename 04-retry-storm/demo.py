@@ -17,7 +17,7 @@ def main() -> None:
         print(f"{name:25} {asyncio.run(one_request(policies)):4}")
 
     print(f"\n=== 2. {USERS_PER_SECOND} users a second. The database freezes for {STALL} s,")
-    print(f"       then is healthy again. We watch for {AFTER} more seconds.")
+    print(f"       then is healthy again. The run continues for {AFTER} more seconds.")
     print(f"{'':25}{'attempts':>10}{'per user':>10}{'busiest':>10}{'users':>10}  recovered")
     print(f"{'':25}{'':>10}{'':>10}{'second':>10}{'failed':>10}  after")
     with ProcessPoolExecutor(4) as pool:

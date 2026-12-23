@@ -46,7 +46,7 @@ groups:
           severity: page
           window: 1h
         annotations:
-          summary: checkout is spending its error budget 14.4 times too fast
+          summary: the error budget burn rate of checkout is above 14.4
       - alert: ErrorBudgetBurn
         expr: |-
           slo:error_ratio:rate6h{slo="checkout"} > (6 * 0.001)
@@ -56,7 +56,7 @@ groups:
           severity: page
           window: 6h
         annotations:
-          summary: checkout is spending its error budget 6 times too fast
+          summary: the error budget burn rate of checkout is above 6
       - alert: ErrorBudgetBurn
         expr: |-
           slo:error_ratio:rate3d{slo="checkout"} > (1 * 0.001)
@@ -66,4 +66,4 @@ groups:
           severity: ticket
           window: 3d
         annotations:
-          summary: checkout is spending its error budget 1 times too fast
+          summary: the error budget burn rate of checkout is above 1

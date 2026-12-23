@@ -1,4 +1,4 @@
-"""One incident in detail, then the same comparison over 300 invented incidents."""
+"""One incident in detail, then the same comparison over 300 synthetic incidents."""
 
 from statistics import median
 
@@ -53,7 +53,7 @@ def main() -> None:
     print("\n=== 2. The same records, repaired, as a postmortem draft\n")
     print(draft(build(records)))
 
-    print(f"=== 3. {INCIDENTS} invented incidents: median error against the truth")
+    print(f"=== 3. {INCIDENTS} synthetic incidents: median error against the truth")
     table = compare(range(INCIDENTS))
     print(f"{'':28}{'raw':>10}{'repaired':>10}")
     for measure, raw_value in table["raw"].items():

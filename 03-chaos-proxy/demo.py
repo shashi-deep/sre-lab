@@ -29,10 +29,10 @@ def main() -> None:
         print(f"{client.__name__:19}" + "".join(cells))
     print(f"\nHUNG means still waiting after {GIVE_UP} s. error means it failed and said so.")
 
-    print("\nThe silent ones:")
+    print("\nWrong data without an error:")
     for (client, fault), outcome in results.items():
         if outcome.kind == "wrong":
-            print(f"  {client.__name__} / {fault}: no error, returned {outcome.detail}")
+            print(f"  {client.__name__} / {fault}: returned {outcome.detail}")
     print("\nHow the errors look, and how long they took:")
     for client in CLIENTS[-4:]:
         for fault in FAULTS:

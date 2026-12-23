@@ -1,4 +1,4 @@
-# The simple alerts this project compares against.
+# Plain threshold alerts, the baseline for the comparison.
 groups:
   - name: plain
     rules:

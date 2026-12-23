@@ -1,4 +1,4 @@
-"""How often is each judge wrong? Counted over simulated releases with a known truth."""
+"""Count the false alarms and misses of each judge over simulated releases with a known truth."""
 
 from concurrent.futures import ProcessPoolExecutor
 from statistics import median

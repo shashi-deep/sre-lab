@@ -1,8 +1,8 @@
-"""Synthetic traffic, and a small evaluator that follows Prometheus' rules minute by minute.
+"""Synthetic traffic, and an evaluator that follows Prometheus' rules minute by minute.
 
     python traffic.py -o rules/checkout.test.yml     write the promtool tests
 
-The evaluator is checked against the real thing: the promtool tests it writes say at which
+The evaluator is checked against Prometheus itself: the promtool tests it writes say at which
 minute each alert must start firing, and that it must not fire one minute earlier.
 """
 
@@ -72,7 +72,7 @@ def first_after(firing: list[bool], start: int, end: int) -> int | None:
     return next((i for i in range(start, min(end, len(firing))) if firing[i]), None)
 
 
-# --- fixed scenarios, small enough to check with promtool -------------------------------
+# --- fixed scenarios, short enough to check with promtool -------------------------------
 
 
 @dataclass(frozen=True)
@@ -208,7 +208,7 @@ def poisson(rng: random.Random, mean: float) -> int:
 def month(seed: int, mean_rpm: float = 1100, incidents: bool = True):
     """30 days: day and night load, 0.02% background errors, 3 harmless blips a day.
 
-    Returns the traffic and a list of (incident, first minute, last minute).
+    Returns the traffic and a list of (incident, first minute, first minute after it).
     """
     rng = random.Random(seed)
     length = 30 * DAY
@@ -239,7 +239,7 @@ def month(seed: int, mean_rpm: float = 1100, incidents: bool = True):
 
 
 def score(firing: list[bool], placed: list) -> tuple[dict[str, int | None], list[int]]:
-    """Minutes to detect each incident, and when alerts started with no incident to blame."""
+    """Minutes to detect each incident, and when alerts started outside any incident."""
     found = {}
     for incident, start, end in placed:
         when = first_after(firing, start, end)

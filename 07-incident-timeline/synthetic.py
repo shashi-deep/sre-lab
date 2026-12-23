@@ -1,4 +1,4 @@
-"""Invent incidents with a known truth, then record them the way real systems would: with wrong
+"""Generate incidents with a known truth, and record them the way real systems would: with wrong
 clocks, repeated notifications, late bot messages and a deploy tool in another time zone.
 
     python synthetic.py SEED FOLDER     write one incident as JSON files

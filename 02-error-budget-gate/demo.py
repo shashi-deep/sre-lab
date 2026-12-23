@@ -1,4 +1,4 @@
-"""The same seven situations through a "looks healthy now" check and through the budget gate."""
+"""Compare the budget gate with a check of the current error rate, then override and audit it."""
 
 import json
 import tempfile
@@ -14,7 +14,7 @@ POLICY = tomllib.loads((Path(__file__).parent / "policy.toml").read_text("utf-8"
 
 
 def looks_healthy_now(data: dict) -> str:
-    """The usual gate: is the error rate fine at the moment?"""
+    """The common check: is the error rate of the last hour under 1%?"""
     hour = data["last_hour"]
     return "ship" if hour["errors"] / hour["total"] < 0.01 else "freeze"
 
@@ -64,17 +64,17 @@ def main() -> None:
         show("d4e5f6", NOW + timedelta(minutes=6))
         show("a1b2c3", NOW + timedelta(hours=3))
 
-        print("\n=== 3. Somebody edits the log to hide who approved it")
+        print("\n=== 3. Changes to the log after it was written")
         head = log.entries()[-1]["hash"]
         original = log.path.read_text("utf-8")
         log.path.write_text(original.replace("lead-2", "lead-9"), "utf-8")
-        print("edited one name:   ", log.problem())
+        print("approver replaced:  ", log.problem())
         lines = original.splitlines(keepends=True)
         log.path.write_text("".join(lines[:1]), "utf-8")
-        print("deleted the end:   ", log.problem() or "looks fine")
-        print("  with a saved head:", log.problem(head))
+        print("last entries cut:   ", log.problem() or "not detected")
+        print("  with a saved hash:", log.problem(head))
         log.path.write_text(original, "utf-8")
-        print("restored:          ", log.problem(head) or "OK")
+        print("restored:           ", log.problem(head) or "OK")
         print("last entry:", json.dumps(log.entries()[-1], indent=2))
 
 

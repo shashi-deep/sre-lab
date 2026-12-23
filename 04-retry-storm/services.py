@@ -37,7 +37,7 @@ class Breaker:
         now = time.perf_counter()
         if now < self.retry_at:
             return False
-        self.retry_at = now + self.cooldown  # everyone else waits for this one
+        self.retry_at = now + self.cooldown  # other calls are refused until then
         return True
 
     def record(self, ok: bool) -> None:
@@ -66,7 +66,7 @@ class Client:
         async for line in reader:
             request, _, status = line.decode().strip().partition(" ")
             future = self.waiting.pop(int(request), None)
-            if future and not future.done():  # otherwise we stopped waiting for this one
+            if future and not future.done():  # otherwise the caller has stopped waiting
                 future.set_result(status == "ok")
 
     async def once(self) -> bool:

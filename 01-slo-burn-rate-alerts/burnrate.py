@@ -1,4 +1,4 @@
-"""Turn a small SLO file into multi-window, multi-burn-rate Prometheus rules.
+"""Generate multi-window, multi-burn-rate Prometheus rules from an SLO file.
 
 python burnrate.py slo.toml                  print the rules
 python burnrate.py slo.toml -o rules.yml     write them
@@ -106,7 +106,7 @@ def render(slo: Slo) -> str:
 
 
 def summary(slo: Slo, alert: Alert) -> str:
-    return f"{slo.service} is spending its error budget {alert.burn:g} times too fast"
+    return f"the error budget burn rate of {slo.service} is above {alert.burn:g}"
 
 
 def main() -> int:

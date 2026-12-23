@@ -1,4 +1,4 @@
-"""Three measured experiments. All counts come from the database's own log of arrivals."""
+"""Measured experiments with retry policies. Counts come from the database's log of arrivals."""
 
 from __future__ import annotations
 

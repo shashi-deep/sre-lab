@@ -15,7 +15,7 @@ GIVE_UP = 4  # seconds until a client that is still waiting counts as hung
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
-    wbufsize = 65536  # send headers and body together, which is kind to careless clients
+    wbufsize = 65536  # send headers and body in one write
 
     def do_GET(self) -> None:
         self.send_response(200)

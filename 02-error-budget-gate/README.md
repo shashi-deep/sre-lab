@@ -1,8 +1,8 @@
 # 02 Error budget gate
 
-"Is the error rate fine right now?" lets a deploy through on a calm afternoon, even when last week
-used up the whole error budget. This gate looks at the full SLO window and answers ship, slow or
-freeze. People can overrule it, but never quietly.
+A deploy gate that reads the full SLO window and answers ship, slow or freeze. A check of the current error
+rate lets a deploy through on a calm afternoon even when last week used up the whole error budget. Overrides
+are possible, but they need a second person and are logged.
 
 ## Run it
 
@@ -11,7 +11,7 @@ uv run python 02-error-budget-gate/demo.py         # under a second
 uv run pytest 02-error-budget-gate
 ```
 
-In a pipeline, the exit code decides: 0 ship, 3 slow, 4 freeze.
+In a pipeline the exit code decides: 0 for ship, 3 for slow, 4 for freeze.
 
 ```
 python gate.py check slo.json --commit a1b2c3 --kind feature
@@ -24,7 +24,8 @@ python gate.py audit --head SAVED_HASH
 
 ## Result
 
-Synthetic data, SLO 99.9% over 28 days. "healthy-now" is the usual check on the last hour.
+The data is synthetic, with an SLO of 99.9% over 28 days. "healthy-now" looks only at the last hour. Part of
+the demo output:
 
 ```
 bad day 9 days ago, calm now    healthy-now: ship    budget: slow
@@ -39,8 +40,8 @@ three days of metrics missing   healthy-now: ship    budget: freeze
                                 3 of 28 days have no data, such as 2026-12-09
 ```
 
-The healthy-now check shipped in four of these five cases. An override names one commit, two people
-and an end time:
+The healthy-now check ships in four of these five cases. An override names one commit, two people and an
+end time:
 
 ```
 a1b2c3 at 10:00: FREEZE: 104% of the budget is spent; expected end of freeze: 2027-01-02
@@ -51,27 +52,27 @@ d4e5f6 at 10:06: FREEZE: 104% of the budget is spent; expected end of freeze: 20
 
 ## How it works
 
-1. The rules are in [policy.toml](policy.toml), so they are agreed before the argument starts.
-2. **No data is not good news.** Old data and missing days freeze the gate.
-3. **Fixes always ship.** Rollbacks, reliability work and security fixes pass even when the budget is
-   gone or the metrics are down. That is when you need them most.
-4. **A freeze has an end date.** The gate rolls the window forward, assuming ordinary days, until
-   the bad days drop out. A test checks that date against the day the gate really opens.
-5. **The log is a hash chain.** Every decision and override holds the hash of the entry before it.
-   Editing, removing or reordering entries breaks the chain, and then only fixes ship.
+- The thresholds are in [policy.toml](policy.toml), so they can be agreed and reviewed in advance.
+- Old data and missing days freeze the gate, because neither shows that the service is healthy.
+- Rollbacks, reliability work and security fixes always ship, including when the budget is low or spent and
+  when the metrics are old or incomplete.
+- A freeze has an expected end date. The gate rolls the window forward, assuming ordinary days, until the
+  bad days drop out. A test compares that date with the day on which the gate opens.
+- The log is a hash chain. Every decision and override holds the hash of the entry before it, so editing,
+  removing or reordering entries breaks the chain. After that, only fixes ship.
 
 ## Limits
 
-- Cutting entries off the end leaves a valid chain. `audit --head` finds it, but only if you saved
-  the last hash somewhere else, such as in the deploy record. Whoever can rewrite the whole file and
-  that hash can still cheat.
-- Names are taken on trust. Real use needs them to come from your login system.
-- `--kind` is taken on trust too. It is logged, so a wrong "security fix" can be found later.
+- Cutting entries off the end leaves a valid chain. `audit` prints the last hash, and `audit --head` finds the
+  cut if that hash was saved somewhere else, such as in the deploy record. Someone who can rewrite both the
+  file and the saved hash can still hide a change.
+- Names are not verified. Real use needs them to come from a login system.
+- `--kind` is not verified either. It is logged, so a wrong "security fix" can be found later.
 - Two writers at the same moment can break the chain. Run one gate at a time per log.
 - A service younger than the SLO window counts as missing data.
 
 ## Sources
 
-- [Example error budget policy](https://sre.google/workbook/error-budget-policy/), SRE Workbook: a
-  freeze for everything except P0 issues and security fixes. The slow step, the override and the
-  numbers in the policy file are mine.
+- [Example error budget policy](https://sre.google/workbook/error-budget-policy/), SRE Workbook: a freeze for
+  everything except P0 issues and security fixes. The slow step, the override and the numbers in the policy
+  file do not come from the workbook.

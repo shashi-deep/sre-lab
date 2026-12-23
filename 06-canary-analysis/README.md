@@ -1,15 +1,15 @@
 # 06 Canary analysis
 
-A canary release gets a small share of traffic, and somebody has to decide whether it is worse.
-Comparing averages is easy and often wrong. This judge uses three statistical tests, and the demo counts
-how often it and the simple check are wrong on thousands of simulated releases with a known truth.
+A judge that decides from request data whether a canary release is worse than the current version. Comparing
+averages is common but rejects many good releases. This judge uses statistical tests for latency, slow requests
+and errors, and the demo counts how often it and the average check are wrong on simulated releases.
 
 ## Run it
 
 ```
 uv run python 06-canary-analysis/demo.py           # about 45 seconds
 uv run pytest 06-canary-analysis
-python canary.py baseline.csv canary.csv           # your own data: latency_ms,ok
+python canary.py baseline.csv canary.csv           # other data: latency_ms,ok with ok 1 or 0
 ```
 
 ## Result
@@ -32,15 +32,15 @@ errors 0.5% -> 2%                         100.0%                90.8%           
 everything 5% slower                       41.7%                 1.2%                42.2%  caught
 ```
 
-- "Fail if latency or errors are 10% worse" rejects 4 in 10 harmless releases. Almost all of that is
-  the error rate: 10% more of a handful of errors is one unlucky request.
-- Allowing one extra percentage point of errors fixes most of that. With 2000 requests it is a decent
-  check. It cannot see a 5% slowdown, and nothing tells you when you have too few requests for it.
-- The statistical judge keeps false alarms under the 1% it was asked for, at both sizes.
-- **It is not magic.** With 500 requests it missed 4 in 5 of the error and tail problems. A pass means
-  "no proof of harm", not "no harm". Use enough traffic.
+- "Fail if latency or errors are 10% worse" rejects 4 in 10 harmless releases. Almost all of that is the error
+  rate, because 10% more of a handful of errors is a single request.
+- Allowing one extra percentage point of errors fixes most of that, and with 2000 requests it is a decent check.
+  It cannot see a 5% slowdown, and it does not show when there are too few requests to decide.
+- The statistical judge keeps false alarms under the 1% it is set to, at both sizes.
+- With 500 requests the judge missed at least 4 in 5 of the error and tail problems. A pass means "no proof of
+  harm", not "no harm", so use enough traffic.
 
-Looking more often also has a price:
+Judging more often raises the number of false alarms:
 
 ```
 === 2. Judging after every 200 requests, up to 10 times
@@ -50,33 +50,33 @@ one look at the end                         0.9%               100.0%        200
 10 looks sharing the 1%                     0.2%               100.0%         400 requests
 ```
 
-Ten looks at 1% each triple the false alarms. Splitting the 1% between the looks removes them and
+Ten looks at 1% each triple the false alarms. Splitting the 1% between the looks brings them down to 0.2% and
 still stops the bad release after 400 requests instead of 2000.
 
 ## How it works
 
 `canary.py` uses only the standard library and makes three one-sided checks:
 
-1. **Latency:** Mann-Whitney U test. It compares ranks, so one very slow request cannot decide it.
-2. **Slow requests:** which side has more requests above the 95th percentile of both together? The
-   first test hardly notices when only 3% of requests get much slower. This one is for that.
-3. **Errors:** Fisher's exact test, which stays correct when there are only a few errors.
+1. Latency: a Mann-Whitney U test. It compares ranks, so one very slow request cannot decide it.
+2. Slow requests: which side has more requests above the 95th percentile of both together. The first test
+   hardly notices when only 3% of requests get much slower, and this one does.
+3. Errors: Fisher's exact test, which stays correct when there are only a few errors.
 
-Each check gets a third of the 1%, because three checks are three chances to fail by luck. The tests
-compare both formulas with exact counting on small samples.
+Each check gets a third of the 1%, because three checks are three chances of a false alarm. The tests compare
+both formulas with exact counting.
 
 ## Limits
 
-- Requests are independent here. Real ones come in bursts, which makes p-values too small and
-  raises false alarms.
-- With very much traffic, the test will fail a canary for a difference nobody cares about. Real
-  systems add a minimum size of effect. This one does not.
+- Requests are independent here. Real ones come in bursts, which makes p-values too small and raises false
+  alarms.
+- With very much traffic, the judge fails a canary for a difference too small to matter. Real systems add a
+  minimum size of effect. This one does not.
 - Compare with a baseline that runs at the same time as the canary, not with yesterday.
 
 ## Sources
 
 - [Canarying releases](https://sre.google/workbook/canarying-releases/), SRE Workbook.
-- [Spinnaker's canary judge](https://spinnaker.io/docs/guides/user/canary/judge/) also uses the
-  Mann-Whitney U test, with a tolerance for small effects.
-- [How not to run an A/B test](https://www.evanmiller.org/how-not-to-run-an-ab-test.html): the
-  problem with looking early.
+- [Spinnaker's canary judge](https://spinnaker.io/docs/guides/user/canary/judge/) also uses the Mann-Whitney U
+  test, with a tolerance for small effects.
+- [How not to run an A/B test](https://www.evanmiller.org/how-not-to-run-an-ab-test.html): the problem with
+  looking early.

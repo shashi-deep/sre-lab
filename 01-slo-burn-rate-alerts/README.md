@@ -1,8 +1,8 @@
 # 01 SLO burn-rate alerts
 
-A plain "error rate over 1%" alert wakes people for harmless blips and stays silent while a slow
-problem spends the whole error budget. This generates the multi-window, multi-burn-rate alerts from
-the Google SRE Workbook out of a small SLO file, and measures what they gain and what they cost.
+This generates multi-window, multi-burn-rate Prometheus alerts from an SLO file and measures them against
+plain threshold alerts. An alert such as "error rate over 1%" fires on harmless blips and stays silent while
+a slow problem spends the whole error budget. The method is the one in the Google SRE Workbook.
 
 ## Run it
 
@@ -13,7 +13,7 @@ cd 01-slo-burn-rate-alerts
 uv run python burnrate.py slo.toml                 # print the Prometheus rules
 ```
 
-[slo.toml](slo.toml) is the input, [rules/checkout.rules.yml](rules/checkout.rules.yml) the output.
+[slo.toml](slo.toml) is the input and [rules/checkout.rules.yml](rules/checkout.rules.yml) is the output.
 
 ## Result
 
@@ -43,24 +43,26 @@ full outage, 20 min                         6 min          6 min          1 min 
 false alarms per month                        2.8            2.8            3.2            0.8
 ```
 
-- False pages fall from 14.2 a month to 0.1, and no incident is missed by both page and ticket.
-- The price is time. A 5% error rate pages after 17 minutes instead of 6.
-- The ticket alert is noisy after an incident, because its 3-day window still remembers it. Group
-  those repeats into the open ticket.
-- On a quiet service the page alert is no better than the plain one. At night, one failed request
-  is enough.
+- False pages fall from 14.2 a month to 0.1, and no incident is missed by both the page and the ticket alert.
+- Detection is slower for moderate problems. A 5% error rate pages after 17 minutes instead of 6.
+- The ticket alert is noisy after an incident, because its 3-day window still contains it. Group those
+  repeats into the open ticket.
+- On a quiet service the page alert is no better than the plain one. At night, one failed request is enough
+  to fire it.
 
 ## How it works
 
-1. `burnrate.py` computes each burn rate from "this much budget in this long". 2% in 1 hour of a
-   30-day window gives 14.4. It refuses an alert that would need more than 100% errors to fire.
-2. Each alert needs a long window (is it serious?) and a short one (is it still happening?).
-3. `traffic.py` makes the traffic and evaluates the rules once a minute, using the same left-open
+1. `burnrate.py` computes each burn rate from the share of the budget that may be spent in a window. For
+   example, 2% in 1 hour of a 30-day SLO gives 14.4. It refuses an alert that would need more than 100%
+   errors to fire.
+2. Each alert has a long window, which shows that the problem is serious, and a short one, which shows that
+   it is still happening.
+3. `traffic.py` generates the traffic and evaluates the rules once a minute, using the same left-open
    windows as [Prometheus](https://prometheus.io/docs/prometheus/latest/querying/basics/).
-4. The evaluator could be wrong, so CI checks it against the real thing. `traffic.py` writes
-   [promtool tests](rules/checkout.test.yml) that name the exact minute each alert starts and stops,
-   and the minute before. CI downloads promtool 3.17.0, checks its SHA-256, and runs them. It then
-   removes the short window from one rule and requires the tests to fail. From the CI log:
+4. CI checks that evaluator against Prometheus itself. `traffic.py` writes
+   [promtool tests](rules/checkout.test.yml) that name the exact minute each alert starts and stops, and the
+   minute before. CI downloads promtool 3.17.0, checks its SHA-256 and runs them. It then removes the short
+   window from one rule and requires the tests to fail. From the CI log:
 
 ```
 Checking rules/checkout.rules.yml
@@ -69,21 +71,22 @@ Processing test file: rules/checkout.test.yml
   SUCCESS
 ```
 
-The first CI run failed, and it was worth it. The plain alerts are in their own rule group, and promtool
-runs groups in random order unless `group_eval_order` is set. So one alert read a ratio that was a
-minute old. Keep an alert in the same group as the recording rules it reads, as the generated file does.
+The plain alerts are in their own rule group, and promtool evaluates groups in random order unless
+`group_eval_order` is set. Without it, an alert can read a ratio that is one minute old. Keep an alert in the
+same group as the recording rules it reads, as the generated file does.
 
 ## Limits
 
-- I chose the blips and the incidents. Your ratio of false alarms will differ.
-- A "false alarm" here is an alert that starts outside an incident and the six hours after it.
-- promtool checks the five steady scenarios, not the 20 random months.
-- One SLO per file, request-based only. No latency SLOs.
+- The blips and incidents were chosen for this comparison. Other traffic gives a different ratio of false
+  alarms.
+- A "false alarm" is an alert that starts outside an incident and the six hours after it.
+- promtool checks the steady scenarios, not the 20 random months.
+- The rules are request-based and cover one SLO per file. Latency SLOs are not supported.
 
 ## Sources
 
 - [Alerting on SLOs](https://sre.google/workbook/alerting-on-slos/), SRE Workbook: the method, the
-  three windows and the warning about low traffic.
+  recommended windows and the warning about low traffic.
 - [promtool rule tests](https://prometheus.io/docs/prometheus/latest/configuration/unit_testing_rules/).
-- [Sloth](https://github.com/slok/sloth) and [Pyrra](https://github.com/pyrra-dev/pyrra) generate
-  such rules for real use. Use one of them rather than this.
+- [Sloth](https://github.com/slok/sloth) and [Pyrra](https://github.com/pyrra-dev/pyrra) generate such rules
+  for production use and are the better choice there.
