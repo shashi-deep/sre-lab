@@ -1,0 +1,79 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          python-version: "3.11"
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  project:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 01-slo-burn-rate-alerts
+          - 02-error-budget-gate
+          - 03-chaos-proxy
+          - 04-retry-storm
+          - 05-load-shedding
+          - 06-canary-analysis
+          - 07-incident-timeline
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.13"
+          python-version: "3.11"
+      - run: uv sync --locked
+      - name: Tests
+        run: uv run pytest -q ${{ matrix.project }}
+      - name: Demo
+        run: uv run python ${{ matrix.project }}/demo.py
+
+      - name: Install promtool
+        if: matrix.project == '01-slo-burn-rate-alerts'
+        working-directory: 01-slo-burn-rate-alerts
+        run: ./get_promtool.sh
+      - name: Run the alert rules in promtool
+        if: matrix.project == '01-slo-burn-rate-alerts'
+        working-directory: 01-slo-burn-rate-alerts
+        run: |
+          ./promtool check rules rules/checkout.rules.yml rules/plain.rules.yml
+          ./promtool test rules rules/checkout.test.yml
+      - name: The promtool tests must fail without the short window
+        if: matrix.project == '01-slo-burn-rate-alerts'
+        working-directory: 01-slo-burn-rate-alerts
+        run: |
+          sed -i 's/rate5m{slo="checkout"} > (14.4/rate1h{slo="checkout"} > (14.4/' rules/checkout.rules.yml
+          git diff --stat --exit-code && exit 1
+          if ./promtool test rules rules/checkout.test.yml; then
+            echo "the tests did not notice" && exit 1
+          fi

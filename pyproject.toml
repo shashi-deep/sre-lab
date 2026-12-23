@@ -1,0 +1,19 @@
+[project]
+name = "sre-lab"
+version = "0.1.0"
+description = "Seven small, runnable projects on reliability engineering"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
