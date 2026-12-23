@@ -1,8 +1,8 @@
-"""A TCP proxy that breaks connections on purpose.
+"""A TCP proxy that injects network faults into the response.
 
     python chaosproxy.py --listen 9000 --to 127.0.0.1:8000 --fault dribble
 
-It changes only the server-to-client direction, which is where clients get hurt.
+The request passes through unchanged. Only the server-to-client direction is delayed or cut.
 """
 
 from __future__ import annotations
@@ -89,7 +89,9 @@ class Proxy:
         await asyncio.gather(*self.tasks, return_exceptions=True)
 
     async def accept(self, reader, writer) -> None:
-        self.tasks.add(asyncio.current_task())
+        task = asyncio.current_task()
+        self.tasks.add(task)
+        task.add_done_callback(self.tasks.discard)
         self.connections += 1
         broken = self.fault.first is None or self.connections <= self.fault.first
         fault = self.fault if broken else FAULTS["none"]
@@ -110,6 +112,7 @@ class Proxy:
         while data := await reader.read(65536):
             writer.write(data)
             await writer.drain()
+        writer.write_eof()  # some servers answer only after the client has finished sending
 
     async def respond(self, reader, writer, fault: Fault) -> None:
         sent = 0

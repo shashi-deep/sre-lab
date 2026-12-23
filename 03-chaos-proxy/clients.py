@@ -1,12 +1,12 @@
-"""Seven ways to do the same HTTP GET with the standard library. Most are wrong somewhere."""
+"""Different ways to make the same HTTP GET with the standard library, most of them faulty."""
 
 from __future__ import annotations
 
+import contextlib
 import http.client
 import io
 import shutil
 import socket
-import threading
 import time
 import urllib.request
 
@@ -49,32 +49,32 @@ def stream_to_file(port: int) -> bytes:
     return file.getvalue()
 
 
+class DeadlineSocket(socket.socket):
+    """Every wait for data gets only the time that is left until `end`."""
+
+    end = 0.0
+
+    def recv_into(self, *args) -> int:
+        left = self.end - time.monotonic()
+        if left <= 0:
+            raise TimeoutError("the deadline has passed")
+        self.settimeout(left)
+        return super().recv_into(*args)
+
+
 def total_deadline(port: int, seconds: float = 2) -> bytes:
-    """One limit for everything. A timer closes the socket when time is up."""
-    connection = http.client.HTTPConnection("127.0.0.1", port, timeout=seconds)
-    connection.connect()
-    sock = connection.sock  # http.client drops its own reference while the body is still coming
-    late = threading.Event()
-
-    def give_up() -> None:
-        late.set()
-        try:
-            sock.shutdown(socket.SHUT_RDWR)
-        except OSError:
-            pass  # already closed
-
-    timer = threading.Timer(seconds, give_up)
-    timer.start()
-    try:
+    """One limit for connecting, the headers and the body together."""
+    end = time.monotonic() + seconds
+    raw = socket.create_connection(("127.0.0.1", port), timeout=seconds)
+    sock = DeadlineSocket(fileno=raw.detach())
+    sock.end = end
+    sock.settimeout(max(0.01, end - time.monotonic()))  # for sending the request
+    connection = http.client.HTTPConnection("127.0.0.1", port)
+    connection.sock = sock
+    with contextlib.closing(connection):
         connection.request("GET", "/")
-        return connection.getresponse().read()  # raises IncompleteRead if the body is short
-    except (OSError, http.client.HTTPException):
-        if late.is_set():
-            raise TimeoutError(f"no full response within {seconds} s") from None
-        raise
-    finally:
-        timer.cancel()
-        connection.close()
+        with connection.getresponse() as response:
+            return response.read()  # raises IncompleteRead if the body is short
 
 
 def deadline_and_retry(port: int, seconds: float = 2, attempts: int = 3) -> bytes:
@@ -82,11 +82,12 @@ def deadline_and_retry(port: int, seconds: float = 2, attempts: int = 3) -> byte
     end = time.monotonic() + seconds
     for attempt in range(1, attempts + 1):
         try:
-            return total_deadline(port, max(0.01, end - time.monotonic()))
+            return total_deadline(port, end - time.monotonic())
         except (OSError, http.client.HTTPException):
-            if attempt == attempts or time.monotonic() >= end:
+            pause = 0.05 * 2**attempt
+            if attempt == attempts or time.monotonic() + pause >= end:
                 raise
-            time.sleep(min(0.05 * 2**attempt, max(0, end - time.monotonic())))
+            time.sleep(pause)
     raise AssertionError("unreachable")
 
 
