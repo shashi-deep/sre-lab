@@ -1,0 +1,7 @@
+# When may a change ship? Written down, so nobody argues about it at 5 pm on a Friday.
+slow_below_percent = 25      # less budget left than this: canary first, one deploy a day
+freeze_below_percent = 0     # nothing left: only fixes ship
+freeze_burn = 14.4           # the last hour is spending budget this many times too fast
+max_data_age_minutes = 30    # older data than this is treated as no data
+fixes = ["rollback", "reliability", "security"]   # kinds of change a freeze lets through
+max_override_hours = 24
