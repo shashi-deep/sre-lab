@@ -1,0 +1,26 @@
+service = "checkout"
+objective = 99.9     # percent of requests that must succeed
+window_days = 30
+
+total = 'http_requests_total{job="checkout"}'
+errors = 'http_requests_total{job="checkout",code=~"5.."}'
+
+# Fire when `budget_percent` of the whole error budget is gone within `long`.
+# These three rows are the ones the Google SRE Workbook recommends for a 99.9% SLO.
+[[alerts]]
+severity = "page"
+long = "1h"
+short = "5m"
+budget_percent = 2
+
+[[alerts]]
+severity = "page"
+long = "6h"
+short = "30m"
+budget_percent = 5
+
+[[alerts]]
+severity = "ticket"
+long = "3d"
+short = "6h"
+budget_percent = 10

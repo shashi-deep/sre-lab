@@ -1,0 +1,10 @@
+# The simple alerts this project compares against.
+groups:
+  - name: plain
+    rules:
+      - alert: PlainLow
+        expr: slo:error_ratio:rate5m{slo="checkout"} > 0.001
+        for: 5m
+      - alert: PlainHigh
+        expr: slo:error_ratio:rate5m{slo="checkout"} > 0.01
+        for: 5m

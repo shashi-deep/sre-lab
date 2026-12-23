@@ -1,0 +1,930 @@
+{
+ "rule_files": [
+  "checkout.rules.yml",
+  "plain.rules.yml"
+ ],
+ "evaluation_interval": "1m",
+ "tests": [
+  {
+   "name": "everything fails",
+   "interval": "1m",
+   "input_series": [
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"200\"}",
+     "values": "1000000 1009999+9999x4379 44795620+0x29 44805619+9999x59"
+    },
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"500\"}",
+     "values": "1000000 1000001+1x4379 1014380+10000x29 1304381+1x59"
+    }
+   ],
+   "alert_rule_test": [
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4413m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4414m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainHigh",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4413m",
+     "alertname": "PlainHigh",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4414m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4381m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4382m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4383m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4384m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4413m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4414m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4438m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4439m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "5% of requests fail",
+   "interval": "1m",
+   "input_series": [
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"200\"}",
+     "values": "1000000 1009999+9999x4379 44805120+9500x119 45945619+9999x59"
+    },
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"500\"}",
+     "values": "1000000 1000001+1x4379 1004880+500x119 1064381+1x59"
+    }
+   ],
+   "alert_rule_test": [
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4503m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4504m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainHigh",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4503m",
+     "alertname": "PlainHigh",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4504m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4396m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4397m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4422m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4423m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4457m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4458m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4502m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "1h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 14.4 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4503m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4525m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4526m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "0.8% fail",
+   "interval": "1m",
+   "input_series": [
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"200\"}",
+     "values": "1000000 1009999+9999x4379 44805540+9920x719 51948019+9999x59"
+    },
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"500\"}",
+     "values": "1000000 1000001+1x4379 1004460+80x719 1061981+1x59"
+    }
+   ],
+   "alert_rule_test": [
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "5103m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "5104m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4648m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4649m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4872m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4873m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "5107m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "page",
+        "slo": "checkout",
+        "window": "6h"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 6 times too fast"
+       }
+      },
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "5108m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "0.3% fail, for two days",
+   "interval": "1m",
+   "input_series": [
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"200\"}",
+     "values": "1000000 1009999+9999x4379 44805590+9970x2879 73519219+9999x59"
+    },
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"500\"}",
+     "values": "1000000 1000001+1x4379 1004410+30x2879 1090781+1x59"
+    }
+   ],
+   "alert_rule_test": [
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4387m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "7262m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "7263m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "5720m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "5721m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "severity": "ticket",
+        "slo": "checkout",
+        "window": "3d"
+       },
+       "exp_annotations": {
+        "summary": "checkout is spending its error budget 1 times too fast"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "3% fail for 3 minutes, then fine",
+   "interval": "1m",
+   "input_series": [
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"200\"}",
+     "values": "1000000 1009999+9999x4379 44805320+9700x2 44834719+9999x59"
+    },
+    {
+     "series": "http_requests_total{job=\"checkout\",code=\"500\"}",
+     "values": "1000000 1000001+1x4379 1004680+300x2 1005281+1x59"
+    }
+   ],
+   "alert_rule_test": [
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4385m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4386m",
+     "alertname": "PlainLow",
+     "exp_alerts": [
+      {
+       "exp_labels": {
+        "slo": "checkout"
+       }
+      }
+     ]
+    },
+    {
+     "eval_time": "4387m",
+     "alertname": "PlainLow",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "PlainHigh",
+     "exp_alerts": []
+    },
+    {
+     "eval_time": "4380m",
+     "alertname": "ErrorBudgetBurn",
+     "exp_alerts": []
+    }
+   ]
+  }
+ ]
+}
