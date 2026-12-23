@@ -159,8 +159,13 @@ def promtool_tests(slo: Slo) -> dict:
                 "alert_rule_test": checks,
             }
         )
-    rule_files = [f"{slo.service}.rules.yml", "plain.rules.yml"]
-    return {"rule_files": rule_files, "evaluation_interval": "1m", "tests": tests}
+    return {
+        "rule_files": [f"{slo.service}.rules.yml", "plain.rules.yml"],
+        # Without this, promtool picks a random order, and "plain" may read last minute's ratio.
+        "group_eval_order": [f"slo-{slo.service}", "plain"],
+        "evaluation_interval": "1m",
+        "tests": tests,
+    }
 
 
 def moments(alerts: list[list[bool]], start: int, length: int) -> list[int]:

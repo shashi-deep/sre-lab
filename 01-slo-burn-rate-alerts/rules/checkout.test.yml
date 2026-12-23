@@ -3,6 +3,10 @@
   "checkout.rules.yml",
   "plain.rules.yml"
  ],
+ "group_eval_order": [
+  "slo-checkout",
+  "plain"
+ ],
  "evaluation_interval": "1m",
  "tests": [
   {
