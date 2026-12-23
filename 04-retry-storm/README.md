@@ -52,8 +52,8 @@ backoff and jitter          62 of 300
   traffic, not per request.
 - The budget allows 25 attempts for a single request, because each layer has 10 saved-up retries.
   Over 500 requests it stays under 1.5 per request, which a test checks.
-- In this run no setting served more users than plain "no retries". The outage was total, and retries
-  help with rare, random failures.
+- No setting served clearly more users than plain "no retries". The outage was total, and retries help
+  with rare, random failures.
 
 ## How it works
 
@@ -66,7 +66,9 @@ arrive at a fixed rate and give up after one second.
 
 - All services run in one process per experiment. The connections are real, the database work is a
   timed wait, not a query.
-- One capacity, one kind of outage, one run per setting. Expect the counts to move by a few percent.
+- One capacity, one kind of outage, one run per setting. The output above is from Windows. On Linux in
+  CI the same settings recovered and the same ones did not, attempts were up to 7% lower, and the
+  jitter peak was 43 instead of 62.
 - "Not in time" means within 8 seconds. I did not measure how long it would really take.
 - The web and app layers do not stop working for users who left. Passing the deadline down would
   help every row, and is not built here.

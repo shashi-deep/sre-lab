@@ -60,7 +60,18 @@ false alarms per month                        2.8            2.8            3.2 
 4. The evaluator could be wrong, so CI checks it against the real thing. `traffic.py` writes
    [promtool tests](rules/checkout.test.yml) that name the exact minute each alert starts and stops,
    and the minute before. CI downloads promtool 3.17.0, checks its SHA-256, and runs them. It then
-   removes the short window from one rule and requires the tests to fail.
+   removes the short window from one rule and requires the tests to fail. From the CI log:
+
+```
+Checking rules/checkout.rules.yml
+  SUCCESS: 8 rules found
+Processing test file: rules/checkout.test.yml
+  SUCCESS
+```
+
+The first CI run failed, and it was worth it. The plain alerts are in their own rule group, and promtool
+runs groups in random order unless `group_eval_order` is set. So one alert read a ratio that was a
+minute old. Keep an alert in the same group as the recording rules it reads, as the generated file does.
 
 ## Limits
 
