@@ -58,7 +58,14 @@ def test_repeats_are_counted_once(records):
     assert not [event for event in events if event.user.endswith("-bot")]
 
 
-def test_unknown_offset_is_said_out_loud(records):
+def test_a_message_that_the_export_contains_twice_was_sent_once(records):
+    note = next(m for m in records["chat"] if m["text"].startswith("!note"))
+    records["chat"].insert(0, note)
+    line = next(line for line in draft(build(records)).splitlines() if "should have" in line)
+    assert "times" not in line
+
+
+def test_unknown_offset_is_reported(records):
     for message in records["chat"]:
         message.pop("ref", None)
     assert "deploys: UNKNOWN" in draft(build(records))

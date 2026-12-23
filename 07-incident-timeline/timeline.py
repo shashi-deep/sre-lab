@@ -4,7 +4,7 @@
 
 FOLDER holds metrics.json, alerts.json, deploys.json and chat.json. Each system stamps events
 with its own clock. The chat clock is the reference, because bots repeat alerts and deploys
-there: an event that appears twice tells us how far apart two clocks are.
+there: an event that appears twice shows how far apart two clocks are.
 """
 
 from __future__ import annotations
@@ -119,10 +119,11 @@ def clock_offsets(events: list[Event]) -> dict[str, Offset]:
 
 
 def without_repeats(events: list[Event]) -> list[Event]:
-    """Merge re-sent notifications, and drop chat copies of events we have from the source."""
+    """Merge re-sent notifications, and drop chat copies of events that the source also reports."""
     originals = {event.ref for event in events if event.source != "chat"}
     merged: dict[str, Event] = {}
-    for event in events:
+    # Identical records are one message that the export contains twice, so they count once.
+    for event in dict.fromkeys(events):
         if event.source == "chat" and event.ref in originals:
             continue
         seen = merged.get(event.ref)
