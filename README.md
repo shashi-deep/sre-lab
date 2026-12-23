@@ -40,6 +40,8 @@ output in the READMEs comes from Windows unless it says otherwise.
 
 - All services, traffic and incidents are synthetic. Where a result comes from a simulation and not from a
   measurement, the README of that project says so.
+- The scenarios were designed together with the fixes. The results cover these known cases and do not predict
+  results on other systems.
 - Projects 03, 04 and 05 measure real time on local connections, so their numbers vary slightly between
   runs.
 - The projects explain and measure techniques. Where an established tool exists, the README names it, and
