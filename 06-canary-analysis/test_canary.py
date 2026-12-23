@@ -8,7 +8,14 @@ from simulate import BAD, GOOD, fail_rates, peek, sample
 
 
 def test_fisher_matches_exact_counting():
-    for bad_base, base, bad_canary, canary in [(1, 40, 6, 50), (0, 30, 0, 30), (9, 40, 2, 35)]:
+    samples = [
+        (1, 40, 6, 50),
+        (0, 30, 0, 30),
+        (9, 40, 2, 35),
+        (40, 40, 3, 35),
+        (900, 2000, 2, 1500),
+    ]
+    for bad_base, base, bad_canary, canary in samples:
         bad = bad_base + bad_canary
         ways = sum(
             comb(canary, k) * comb(base, bad - k) for k in range(bad_canary, min(bad, canary) + 1)
@@ -21,6 +28,15 @@ def test_fisher_when_everything_or_nothing_fails():
     assert more_often(0, 100, 0, 100) == pytest.approx(1)
     assert more_often(100, 100, 100, 100) == pytest.approx(1)
     assert more_often(0, 100, 100, 100) < 1e-50
+
+
+def test_a_canary_with_far_fewer_errors_passes():
+    """The chance of zero errors here is below the smallest float."""
+    assert more_often(1000, 2000, 0, 2000) == pytest.approx(1)
+    rng = random.Random(1)
+    old, new = sample(rng, GOOD, 20_000), sample(rng, GOOD, 20_000)
+    fast = Sample([value / 10 for value in new.latencies], new.requests, new.errors)
+    assert judge(old, fast).passed
 
 
 def test_mann_whitney_is_close_to_the_exact_answer():
@@ -92,3 +108,12 @@ def test_command_line(tmp_path, monkeypatch, capsys):
     assert "FAIL latency" in capsys.readouterr().out
     monkeypatch.setattr("sys.argv", ["canary.py", str(paths[0]), str(paths[0])])
     assert main() == 0
+
+
+def test_an_unknown_ok_value_is_refused(tmp_path, monkeypatch, capsys):
+    """Read as failures, these rows would leave nothing to compare, and the canary would pass."""
+    path = tmp_path / "data.csv"
+    path.write_text("100,true\n" * 300, "utf-8")
+    monkeypatch.setattr("sys.argv", ["canary.py", str(path), str(path)])
+    assert main() == 1
+    assert "ok must be 1 or 0" in capsys.readouterr().err

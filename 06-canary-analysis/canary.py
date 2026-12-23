@@ -75,9 +75,18 @@ def more_often(bad_base: int, base: int, bad_canary: int, canary: int) -> float:
     def log_comb(n: int, k: int) -> float:
         return lgamma(n + 1) - lgamma(k + 1) - lgamma(n - k + 1)
 
-    # Chance of exactly k bad ones on the canary side, then step from k to k + 1.
+    # The chance of exactly k bad requests on the canary side. Step from there, away from the most
+    # likely count, so that the terms only shrink. In the other direction the first one can be too
+    # small for a float, and the sum would end at zero before it reaches the large ones.
     k = bad_canary
     chance = exp(log_comb(canary, k) + log_comb(base, bad - k) - log_comb(total, bad))
+    if k * total < bad * canary:
+        fewer = 0.0
+        while chance > 0:
+            chance *= k * (base - bad + k) / ((canary - k + 1) * (bad - k + 1))
+            fewer += chance
+            k -= 1
+        return 1 - fewer
     p_value = 0.0
     while chance > 0:
         p_value += chance
@@ -112,7 +121,7 @@ def judge(baseline: Sample, canary: Sample, alpha: float = ALPHA) -> Verdict:
             f"canary {canary.errors}/{canary.requests}",
         ),
     ]
-    # Three chances to fail by luck, so each check gets a third of the allowance.
+    # Three checks are three chances of a false alarm, so each gets a third of the allowance.
     failed = [check for check in checks if check.p_value < alpha / len(checks)]
     return Verdict(not failed, failed, checks)
 
@@ -130,8 +139,10 @@ def average_check(baseline: Sample, canary: Sample, extra_errors: float | None =
 
 def read(path: Path) -> Sample:
     with path.open(newline="", encoding="utf-8") as handle:
-        rows = [(float(latency), ok.strip() == "1") for latency, ok in csv.reader(handle)]
-    good = [latency for latency, ok in rows if ok]
+        rows = [(float(latency), ok.strip()) for latency, ok in csv.reader(handle)]
+    if unknown := {ok for _, ok in rows} - {"0", "1"}:
+        raise ValueError(f"{path}: ok must be 1 or 0, not {min(unknown)!r}")
+    good = [latency for latency, ok in rows if ok == "1"]
     return Sample(good, len(rows), len(rows) - len(good))
 
 
